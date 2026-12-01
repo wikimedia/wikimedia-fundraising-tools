@@ -741,7 +741,8 @@ INSERT INTO silverpop_export_latest (
    recurring_latest_native_amount,
    recurring_latest_donation_source,
    latest_cy_native_total,
-   latest_cy_count
+   latest_cy_count,
+   latest_is_endowment
 )
   SELECT
     t.email,
@@ -754,7 +755,8 @@ INSERT INTO silverpop_export_latest (
     MAX(recur_extra.original_amount) as recurring_latest_native_amount,
     MAX(recur_gift.channel) as recurring_latest_donation_source,
     MAX(year_total.native_total) as latest_cy_native_total,
-    MAX(year_total.donation_count) as latest_cy_count
+    MAX(year_total.donation_count) as latest_cy_count,
+    MAX(c.financial_type_id = 26) as latest_is_endowment
   FROM silverpop_update_world t
     INNER JOIN silverpop_export_stat export ON t.email = export.email
     LEFT JOIN civicrm.civicrm_email email ON email.email = export.email AND email.is_primary = 1
@@ -1242,6 +1244,7 @@ CREATE OR REPLACE VIEW silverpop_export_view_full AS
     all_funds_lifetime_usd_total as both_funds_lifetime_usd_total,
     COALESCE(latest.latest_currency, '') as both_funds_latest_currency,
     COALESCE(latest.latest_currency_symbol, '') as both_funds_latest_currency_symbol,
+    IF(COALESCE(latest.latest_is_endowment, 0) = 1, 'Yes', 'No') as both_funds_latest_donation_is_endowment,
     CASE WHEN all_funds_latest_donation_date = all_funds_latest_otg_donation_date
       THEN COALESCE(latest.latest_currency, '') ELSE COALESCE(latest.recurring_latest_currency, '') END as both_funds_overall_latest_currency,
     CASE WHEN all_funds_latest_donation_date = all_funds_latest_otg_donation_date
@@ -1412,6 +1415,7 @@ both_funds_latest_currency,
 both_funds_latest_currency_symbol,
 both_funds_latest_donation_date,
 both_funds_overall_latest_donation_date,
+both_funds_latest_donation_is_endowment,
 both_funds_latest_donation_source,
 both_funds_latest_native_amount,
 both_funds_latest_payment_method,

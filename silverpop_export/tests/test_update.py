@@ -1051,7 +1051,8 @@ def test_latest_donation(testdb):
                AF_recurring_latest_currency_symbol, AF_recurring_latest_native_amount,
                AF_recurring_latest_donation_source,
                both_funds_overall_latest_cy_native_total,
-               both_funds_overall_latest_cy_count
+               both_funds_overall_latest_cy_count,
+               both_funds_latest_donation_is_endowment
         from silverpop_export_view order by ContactID
     """)
     assert cursor.fetchone() == (
@@ -1060,6 +1061,7 @@ def test_latest_donation(testdb):
         'EUR', '€', Decimal('15.00'), 'Recurring',
         '01/10/2020', 'EUR', '€', Decimal('15.00'), 'Recurring',
         Decimal('27.50'), 3,
+        'Yes',
     )
     assert cursor.fetchone() == (
         '02/20/2019', '02/20/2019',
@@ -1067,6 +1069,7 @@ def test_latest_donation(testdb):
         'GBP', '£', Decimal('7.00'), '',
         '', '', '', Decimal('0.00'), '',
         Decimal('11.00'), 2,
+        'No',
     )
 
 
