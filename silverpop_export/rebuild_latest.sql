@@ -150,14 +150,15 @@ CREATE TABLE silverpop_export_latest
   recurring_latest_native_amount DECIMAL(20, 2),
   recurring_latest_donation_source VARCHAR(64),
   latest_cy_native_total DECIMAL(20, 2),
-  latest_cy_count INT UNSIGNED
+  latest_cy_count INT UNSIGNED,
+  latest_is_endowment TINYINT(1)
 ) COLLATE 'utf8mb4_unicode_ci';
 
 -- ~40m for all contacts
 INSERT INTO silverpop_export_latest
 (email, latest_currency, latest_currency_symbol, latest_native_amount, latest_donation_source,
  recurring_latest_currency, recurring_latest_currency_symbol, recurring_latest_native_amount, recurring_latest_donation_source,
- latest_cy_native_total, latest_cy_count)
+ latest_cy_native_total, latest_cy_count, latest_is_endowment)
 SELECT
   t.email,
   MAX(extra.original_currency) as latest_currency,
@@ -169,7 +170,8 @@ SELECT
   MAX(recur_extra.original_amount) as recurring_latest_native_amount,
   MAX(recur_gift.channel) as recurring_latest_donation_source,
   MAX(year_total.native_total) as latest_cy_native_total,
-  MAX(year_total.donation_count) as latest_cy_count
+  MAX(year_total.donation_count) as latest_cy_count,
+  MAX(c.financial_type_id = 26) as latest_is_endowment
 FROM silverpop_email_map t
    INNER JOIN silverpop_export_stat export ON t.email = export.email
    LEFT JOIN civicrm.civicrm_email email ON email.email = export.email AND email.is_primary = 1
